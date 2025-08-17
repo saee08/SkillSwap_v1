@@ -32,9 +32,27 @@ export function Signup() {
       return;
     }
 
+    if (!formData.name || !formData.email || !formData.password) {
+      setError('Please fill in all fields');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
+      // Check if Supabase is properly configured
+      if (!import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL === 'https://placeholder.supabase.co') {
+        // Demo mode - create a mock user for testing
+        const userData = {
+          id: `demo_${Date.now()}`,
+          name: formData.name,
+          email: formData.email
+        };
+        login(userData);
+        navigate('/profile');
+        return;
+      }
+
       const { data, error: authError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,

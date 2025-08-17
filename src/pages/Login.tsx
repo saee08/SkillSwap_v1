@@ -18,6 +18,19 @@ export function Login() {
     setIsLoading(true);
 
     try {
+      // Check if Supabase is properly configured
+      if (!import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL === 'https://placeholder.supabase.co') {
+        // Demo mode - create a mock user for testing
+        const userData = {
+          id: `demo_${Date.now()}`,
+          name: email.split('@')[0],
+          email: email
+        };
+        login(userData);
+        navigate('/matches');
+        return;
+      }
+
       const { data, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password

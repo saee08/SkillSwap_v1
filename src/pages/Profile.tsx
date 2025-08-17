@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Camera, Upload, Plus, X } from 'lucide-react';
+import { Camera, Upload, Plus, X, BookOpen, GraduationCap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 
@@ -85,7 +85,7 @@ export function Profile() {
       const response = await api.createProfile(profileData);
       
       if (response.data) {
-        setMessage('Profile updated successfully!');
+        setMessage('Profile updated successfully! You can now find skill exchange partners.');
       } else {
         setMessage(response.error || 'Error updating profile. Please try again.');
       }
@@ -98,47 +98,15 @@ export function Profile() {
 
   return (
     <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-8 py-6">
-          <h1 className="text-3xl font-bold text-white">Your Profile</h1>
-          <p className="text-indigo-100 mt-2">Manage your skills and preferences</p>
-        </div>
+      <div className="text-center mb-8">
+        <h1 className="text-3xl font-bold text-slate-900 mb-2">Complete Your Skill Profile</h1>
+        <p className="text-slate-600">Tell us what you can teach and what you want to learn to find perfect skill exchange partners</p>
+      </div>
 
-        <form onSubmit={handleSubmit} className="p-8 space-y-8">
-          {/* Avatar Section */}
-          <div className="flex items-center space-x-6">
-            <div className="relative">
-              <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-r from-indigo-500 to-purple-600 flex items-center justify-center">
-                {avatarPreview ? (
-                  <img src={avatarPreview} alt="Avatar preview" className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-white text-2xl font-bold">
-                    {user?.name?.charAt(0).toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="absolute -bottom-2 -right-2 w-8 h-8 bg-white rounded-full shadow-lg border-2 border-slate-200 flex items-center justify-center text-slate-600 hover:text-indigo-600 transition-colors duration-200"
-              >
-                <Camera className="w-4 h-4" />
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarChange}
-                className="hidden"
-              />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-slate-900">Profile Picture</h3>
-              <p className="text-sm text-slate-500">Upload a photo to help others recognize you</p>
-            </div>
-          </div>
-
-          {/* Basic Info */}
+      <form onSubmit={handleSubmit} className="space-y-8">
+        {/* Basic Info */}
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+          <h2 className="text-xl font-semibold text-slate-900 mb-4">Basic Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-2">
@@ -148,17 +116,16 @@ export function Profile() {
                 type="text"
                 id="name"
                 name="name"
-                required
                 value={formData.name}
                 onChange={handleInputChange}
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 placeholder="Enter your full name"
+                required
               />
             </div>
-
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-2">
-                Email Address
+                Email
               </label>
               <input
                 type="email"
@@ -168,109 +135,150 @@ export function Profile() {
                 onChange={handleInputChange}
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 placeholder="Enter your email"
+                required
               />
             </div>
           </div>
+        </div>
 
-          {/* Skills Sections */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Can Teach */}
-            <div>
-              <h3 className="text-lg font-semibold text-slate-900 mb-4">Skills I Can Teach</h3>
-              <div className="space-y-3">
-                {formData.canTeach.map((skill, index) => (
-                  <div key={index} className="flex items-center space-x-2">
-                    <input
-                      type="text"
-                      value={skill}
-                      onChange={(e) => handleSkillChange('canTeach', index, e.target.value)}
-                      className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                      placeholder="Enter a skill you can teach"
-                    />
-                    {formData.canTeach.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeSkill('canTeach', index)}
-                        className="p-2 text-slate-400 hover:text-red-500 transition-colors duration-200"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => addSkill('canTeach')}
-                  className="flex items-center space-x-2 text-emerald-600 hover:text-emerald-700 font-medium transition-colors duration-200"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add another skill</span>
-                </button>
-              </div>
+        {/* Avatar Upload */}
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+          <h2 className="text-xl font-semibold text-slate-900 mb-4">Profile Picture</h2>
+          <div className="flex items-center space-x-6">
+            <div className="relative">
+              {avatarPreview ? (
+                <img
+                  src={avatarPreview}
+                  alt="Avatar preview"
+                  className="w-24 h-24 rounded-full object-cover border-4 border-slate-200"
+                />
+              ) : (
+                <div className="w-24 h-24 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+                  <Camera className="w-8 h-8 text-white" />
+                </div>
+              )}
             </div>
-
-            {/* Want to Learn */}
             <div>
-              <h3 className="text-lg font-semibold text-slate-900 mb-4">Skills I Want to Learn</h3>
-              <div className="space-y-3">
-                {formData.wantsToLearn.map((skill, index) => (
-                  <div key={index} className="flex items-center space-x-2">
-                    <input
-                      type="text"
-                      value={skill}
-                      onChange={(e) => handleSkillChange('wantsToLearn', index, e.target.value)}
-                      className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                      placeholder="Enter a skill you want to learn"
-                    />
-                    {formData.wantsToLearn.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeSkill('wantsToLearn', index)}
-                        className="p-2 text-slate-400 hover:text-red-500 transition-colors duration-200"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => addSkill('wantsToLearn')}
-                  className="flex items-center space-x-2 text-indigo-600 hover:text-indigo-700 font-medium transition-colors duration-200"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add another skill</span>
-                </button>
-              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center space-x-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors duration-200"
+              >
+                <Upload className="w-4 h-4" />
+                <span>Upload Photo</span>
+              </button>
             </div>
           </div>
+        </div>
 
-          {/* Submit Button */}
-          <div className="flex items-center justify-between">
-            {message && (
-              <div className={`text-sm px-4 py-2 rounded-lg ${
-                message.includes('success') 
-                  ? 'bg-emerald-50 text-emerald-700' 
-                  : 'bg-red-50 text-red-700'
-              }`}>
-                {message}
+        {/* Skills I Can Teach */}
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+          <div className="flex items-center space-x-2 mb-4">
+            <GraduationCap className="w-6 h-6 text-emerald-600" />
+            <h2 className="text-xl font-semibold text-slate-900">Skills I Can Teach</h2>
+          </div>
+          <p className="text-slate-600 mb-4">What skills or knowledge can you share with others?</p>
+          
+          <div className="space-y-3">
+            {formData.canTeach.map((skill, index) => (
+              <div key={index} className="flex items-center space-x-3">
+                <input
+                  type="text"
+                  value={skill}
+                  onChange={(e) => handleSkillChange('canTeach', index, e.target.value)}
+                  className="flex-1 px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  placeholder="e.g., JavaScript, Cooking, Guitar, Spanish"
+                />
+                {formData.canTeach.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeSkill('canTeach', index)}
+                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors duration-200"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                )}
               </div>
-            )}
+            ))}
             <button
-              type="submit"
-              disabled={isLoading}
-              className="ml-auto flex items-center space-x-2 bg-indigo-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+              type="button"
+              onClick={() => addSkill('canTeach')}
+              className="flex items-center space-x-2 text-emerald-600 hover:text-emerald-700 font-medium"
             >
-              {isLoading ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                <Upload className="w-5 h-5" />
-              )}
-              <span>{isLoading ? 'Updating...' : 'Update Profile'}</span>
+              <Plus className="w-4 h-4" />
+              <span>Add another skill</span>
             </button>
           </div>
-        </form>
-      </div>
+        </div>
+
+        {/* Skills I Want to Learn */}
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+          <div className="flex items-center space-x-2 mb-4">
+            <BookOpen className="w-6 h-6 text-indigo-600" />
+            <h2 className="text-xl font-semibold text-slate-900">Skills I Want to Learn</h2>
+          </div>
+          <p className="text-slate-600 mb-4">What skills would you like to learn from others?</p>
+          
+          <div className="space-y-3">
+            {formData.wantsToLearn.map((skill, index) => (
+              <div key={index} className="flex items-center space-x-3">
+                <input
+                  type="text"
+                  value={skill}
+                  onChange={(e) => handleSkillChange('wantsToLearn', index, e.target.value)}
+                  className="flex-1 px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  placeholder="e.g., Python, Photography, Yoga, French"
+                />
+                {formData.wantsToLearn.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeSkill('wantsToLearn', index)}
+                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors duration-200"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => addSkill('wantsToLearn')}
+              className="flex items-center space-x-2 text-indigo-600 hover:text-indigo-700 font-medium"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add another skill</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Submit Button */}
+        <div className="flex justify-center">
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="bg-indigo-600 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl"
+          >
+            {isLoading ? 'Saving Profile...' : 'Save Profile & Find Matches'}
+          </button>
+        </div>
+
+        {message && (
+          <div className={`text-center p-4 rounded-lg ${
+            message.includes('successfully') 
+              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
+              : 'bg-red-50 text-red-800 border border-red-200'
+          }`}>
+            {message}
+          </div>
+        )}
+      </form>
     </div>
   );
 }
